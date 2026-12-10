@@ -1,9 +1,10 @@
-"""Chương trình menu dòng lệnh tiết kiệm tích lũy Techcombank. Chạy: python main.py"""
-from tiet_kiem import money, parse_money, parse_rate, balance_after, months_to_reach, yearly_table
+"""Chương trình menu dòng lệnh tiết kiệm tích lũy Techcombank."""
+from tiet_kiem import money, parse_money, parse_rate
+from tiet_kiem import balance_after, months_to_reach, yearly_table
 
 
 def show_menu():
-    """Có sẵn. In menu chính."""
+    """In menu chính."""
     print()
     print("===== TECHCOMBANK - TIẾT KIỆM TÍCH LŨY =====")
     print("1. Nhập tiền gửi và lãi suất")
@@ -14,15 +15,15 @@ def show_menu():
 
 
 def read_count(prompt, low, high, message):
-    """Đọc một số nguyên từ low đến high; sai báo ValueError(message)."""
+    """Đọc một số nguyên từ low đến high."""
     value = input(prompt).strip()
-    if not value.isdigit() or not min_value <= int(value) <= max_value:
-        raise ValueError(error)
+    if not value.isdigit() or not low <= int(value) <= high:
+        raise ValueError(message)
     return int(value)
 
 
 def main():
-    """Vòng lặp menu. Chức năng 2-4 cần nhập thông tin ở chức năng 1 trước."""
+    """Vòng lặp menu chính."""
     principal = None
     rate_bp = None
     while True:
@@ -31,8 +32,10 @@ def main():
         match choice:
             case "1":
                 try:
-                    principal = parse_money(input("Tiền gửi (đồng): "))
-                    rate_bp = parse_rate(input("Lãi suất (%/năm): "))
+                    new_principal = parse_money(input("Tiền gửi (đồng): "))
+                    new_rate = parse_rate(input("Lãi suất (%/năm): "))
+                    principal = new_principal
+                    rate_bp = new_rate
                     print(f"Đã lưu: gửi {money(principal)}, lãi {rate_bp / 100:.2f}%/năm.")
                 except ValueError as e:
                     print(f"Lỗi: {e}")
@@ -41,8 +44,10 @@ def main():
                     print("Chưa nhập tiền gửi và lãi suất (chức năng 1).")
                 else:
                     try:
-                        months = read_count("Số tháng: ", 1, 600,
-                                            "Số tháng phải là số nguyên từ 1 đến 600")
+                        months = read_count(
+                            "Số tháng: ", 1, 600,
+                            "Số tháng phải là số nguyên từ 1 đến 600"
+                        )
                         result = balance_after(principal, rate_bp, months)
                         print(f"Sau {months} tháng: {money(result)}")
                     except ValueError as e:
@@ -52,7 +57,10 @@ def main():
                     print("Chưa nhập tiền gửi và lãi suất (chức năng 1).")
                 else:
                     try:
-                        target = parse_money(input("Số tiền mục tiêu (đồng): "))
+                        target_text = input("Số tiền mục tiêu (đồng): ").strip()
+                        if not target_text.isdigit() or int(target_text) <= 0:
+                            raise ValueError("Số tiền mục tiêu phải là số nguyên dương")
+                        target = int(target_text)
                         months = months_to_reach(principal, rate_bp, target)
                         print(f"Cần {months} tháng để đạt {money(target)}.")
                     except ValueError as e:
@@ -62,7 +70,10 @@ def main():
                     print("Chưa nhập tiền gửi và lãi suất (chức năng 1).")
                 else:
                     try:
-                        years = read_count("Số năm: ", 1, 50, "Số năm phải là số nguyên từ 1 đến 50")
+                        years = read_count(
+                            "Số năm: ", 1, 50,
+                            "Số năm phải là số nguyên từ 1 đến 50"
+                        )
                         result = yearly_table(principal, rate_bp, years)
                         for i, balance in enumerate(result, 1):
                             print(f"Năm {i}: {money(balance)}")
@@ -73,9 +84,6 @@ def main():
                 break
             case _:
                 print("Lỗi: Vui lòng chọn chức năng từ 1 đến 5")
-
-
-main()
 
 
 if __name__ == "__main__":
